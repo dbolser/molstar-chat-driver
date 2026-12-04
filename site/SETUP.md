@@ -140,6 +140,7 @@ Supabase pauses a Free-plan project after a week with too little database activi
 preview site gets none. `.github/workflows/keepalive.yml` calls the `health` function once a day;
 it does one real database read and returns `{"ok":true}`. It reads the URL and publishable key
 from `config.js`, so it needs no secrets. If the project is already paused the job fails and
-GitHub emails you — restore it from the dashboard (data, functions and secrets survive a pause).
+GitHub emails whoever last edited the schedule (turn on Actions notifications in your GitHub
+settings) — restore it from the dashboard (data, functions and secrets survive a pause).
 Run it by hand from the Actions tab (*Supabase keep-alive* → *Run workflow*). GitHub switches off
 scheduled workflows after 60 days with no commits to the repo; re-enable it there if that happens.

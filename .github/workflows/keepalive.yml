@@ -3,7 +3,8 @@ name: Supabase keep-alive
 # Supabase pauses a Free-plan project after a week with too little database activity, which takes
 # the preview site down until someone restores it. Once a day, call the `health` Edge Function,
 # which does one real database read. If the project is already paused (or the function is down)
-# this job fails, and GitHub emails the repo owner. Uses only the public values in site/config.js.
+# this job fails, and GitHub emails whoever last edited this schedule (if their Actions
+# notifications are on). Uses only the public values in site/config.js.
 on:
   schedule:
     - cron: '17 6 * * *' # daily, 06:17 UTC
@@ -32,7 +33,8 @@ jobs:
           body=$(curl -sS --fail-with-body --retry 3 --retry-all-errors --max-time 30 \
             -H "apikey: $KEY" "$URL")
           echo "$body"
-          [ "$(jq -r .ok <<<"$body")" = true ]
+          # A retry appends its body to the failed one, so judge the last object only.
+          [ "$(jq -rs 'last.ok' <<<"$body")" = true ]
       - name: Say what to do
         if: failure()
         run: |
